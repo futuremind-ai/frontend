@@ -1,55 +1,62 @@
 # FutureMind ChatKit Demo
 
-This project follows the official [ChatKit setup guide](https://platform.openai.com/docs/guides/chatkit#set-up-chatkit).
-It embeds your Agent Builder workflow (wf_68e50713b74081908fdf7dbaac08921505ab1be93608417d) in a barebones web page and uses
-FastAPI to create ChatKit sessions.
+This repo follows OpenAI’s [ChatKit setup guide](https://platform.openai.com/docs/guides/chatkit#set-up-chatkit). It hosts a minimal FastAPI backend that exchanges a ChatKit session token and serves a barebones HTML page embedding your Agent Builder workflow (`wf_68e50713b74081908fdf7dbaac08921505ab1be93608417d`).
 
 ## Prerequisites
 
-- Python 3.10 or newer (Microsoft Store Python 3.13 on Windows recommended; Homebrew python3 on macOS is fine)
-- An OpenAI API key with access to ChatKit (OPENAI_API_KEY)
+- Python 3.10+  
+  - Windows: Microsoft Store Python 3.13 (recommended)  
+  - macOS: Homebrew `python3`
+- OpenAI API key with ChatKit beta access (`OPENAI_API_KEY`)
 
-## Install dependencies
+## 1. Install dependencies
 
-`bash
+```bash
 # macOS / Linux
 python3 -m venv .venv
 source .venv/bin/activate
-
-# Windows PowerShell
-# py -3.13 -m venv .venv
-# .venv\Scripts\Activate.ps1
-
 pip install -r requirements.txt
-`
+```
 
-## Configure environment
+```powershell
+# Windows PowerShell
+py -3.13 -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
 
-`bash
+## 2. Configure environment
+
+```bash
 # macOS / Linux
-touch .env && cp .env.example .env
+cp .env.example .env
+```
 
+```powershell
 # Windows
-# copy .env.example .env
+copy .env.example .env
+```
 
-# edit .env and set OPENAI_API_KEY if needed
-`
+Edit `.env` and set `OPENAI_API_KEY` (and change the workflow ID if you use a different one).
 
-## Run the app
+## 3. Run the app
 
-`bash
+```bash
 uvicorn server:app --reload
-`
+```
 
-Then open [http://localhost:8000](http://localhost:8000/) in your browser.
-The page loads chatkit.js, requests a client secret from /api/chatkit/session, and renders the official ChatKit UI.
+Open [http://localhost:8000](http://localhost:8000/) in your browser. The page loads `chatkit.js`, calls `/api/chatkit/session` to exchange your API key for a `client_secret`, and renders the standard ChatKit UI.
 
 ## File structure
 
-- server.py – FastAPI service that follows the docs snippet to create ChatKit sessions.
-- index.html – Minimal frontend that loads chatkit.js and connects to the workflow.
-- .env – Secrets and workflow ID (never commit real keys).
-- static/ – Placeholder for any future static assets.
+- `server.py` – FastAPI backend that creates ChatKit sessions using your workflow ID.
+- `index.html` – Minimal frontend that embeds ChatKit.
+- `requirements.txt` – Python dependencies.
+- `.env` – Environment variables (never commit real keys).
+- `static/` – Placeholder for future assets.
 
-You can now iterate by editing the workflow in Agent Builder, or extend the FastAPI service if you need user auth or logging.
+## Deployment notes
 
+- Keep `.env` out of version control.  
+- Regenerate your `client_secret` by refreshing the page; the backend never stores it.  
+- Customize the workflow in Agent Builder—no code changes are needed as long as the workflow ID stays valid.
