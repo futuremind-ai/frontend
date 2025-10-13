@@ -11,7 +11,7 @@ FastAPI to create ChatKit sessions.
 
 ## Install dependencies
 
-`ash
+`bash
 # macOS / Linux
 python3 -m venv .venv
 source .venv/bin/activate
@@ -25,7 +25,7 @@ pip install -r requirements.txt
 
 ## Configure environment
 
-`ash
+`bash
 # macOS / Linux
 touch .env && cp .env.example .env
 
@@ -37,7 +37,7 @@ touch .env && cp .env.example .env
 
 ## Run the app
 
-`ash
+`bash
 uvicorn server:app --reload
 `
 
