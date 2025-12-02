@@ -11,7 +11,12 @@ from pydantic import BaseModel
 load_dotenv()
 
 ROOT = Path(__file__).resolve().parent
-INDEX_FILE = ROOT / "index.html"
+STATIC_DIR = ROOT / "static"
+INDEX_FILE = (
+    STATIC_DIR / "index.html"
+    if (STATIC_DIR / "index.html").exists()
+    else ROOT / "index.html"
+)
 
 app = FastAPI()
 
@@ -43,7 +48,7 @@ async def create_chatkit_session(payload: SessionRequest) -> dict[str, str | Non
         "workflow": {"id": workflow_id},
         "user": payload.user_id or "guest-user",
     }
-    
+
     headers = {
         "Content-Type": "application/json",
         "Authorization": f"Bearer {api_key}",
@@ -78,9 +83,23 @@ async def create_chatkit_session(payload: SessionRequest) -> dict[str, str | Non
 
 @app.get("/", response_class=HTMLResponse)
 async def read_index() -> str:
+    if not INDEX_FILE.exists():
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Missing index.html. Please build the frontend first.",
+        )
     return INDEX_FILE.read_text(encoding="utf-8")
 
 
-static_dir = ROOT / "static"
-if static_dir.exists():
-    app.mount("/static", StaticFiles(directory=static_dir), name="static")
+if STATIC_DIR.exists():
+    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+
+@app.get("/{full_path:path}", response_class=HTMLResponse)
+async def read_spa(full_path: str) -> str:
+    if full_path.startswith("api/"):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Not found",
+        )
+    return await read_index()

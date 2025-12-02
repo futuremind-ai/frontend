@@ -1,0 +1,135 @@
+.header {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 24px;
+  padding: 16px 24px;
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--divider);
+}
+
+.brandBlock {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logoGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.logoBadge {
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.brandName {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.navTabs {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.navLink {
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--nav-pill);
+  color: var(--text-muted);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.navLink:hover {
+  color: var(--text-primary);
+  background: var(--accent-muted);
+}
+
+.active {
+  background: var(--accent);
+  color: var(--text-on-accent);
+}
+
+.rightArea {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.lessonCard {
+  background: var(--card-bg);
+  padding: 10px 16px;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--text-primary);
+  min-width: 210px;
+}
+
+.lessonLabel {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.themeToggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.themeToggle input {
+  accent-color: var(--accent);
+}
+
+.drawerButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 18px;
+  border: none;
+  background: var(--accent);
+  color: var(--text-on-accent);
+  cursor: pointer;
+  font-size: 18px;
+}
+
+@media (max-width: 1200px) {
+  .header {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .navTabs {
+    justify-content: flex-start;
+    overflow-x: auto;
+  }
+
+  .rightArea {
+    justify-content: space-between;
+    width: 100%;
+  }
+}

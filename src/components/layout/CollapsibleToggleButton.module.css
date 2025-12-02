@@ -1,0 +1,40 @@
+.toggleButton {
+  position: fixed;
+  bottom: 24px;
+  width: 36px;
+  height: 36px;
+  border-radius: 18px;
+  border: none;
+  background: var(--accent);
+  color: var(--text-on-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 20;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s ease;
+}
+
+.toggleButton:hover {
+  transform: translateY(-2px);
+}
+
+.inner {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.left {
+  left: 16px;
+}
+
+.right {
+  right: 16px;
+}
+
+@media (min-width: 1200px) {
+  .toggleButton {
+    display: none;
+  }
+}

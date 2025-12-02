@@ -1,0 +1,47 @@
+:root {
+  --font-family: 'Montserrat', 'Segoe UI', sans-serif;
+
+  --surface-bg: #e6f0ff;
+  --main-bg: #f4f7ff;
+  --sidebar-bg: #c9d9ff;
+  --header-bg: #0d2a75;
+  --card-bg: #d7e4ff;
+  --chat-bg: #c0d2ff;
+  --chat-border: rgba(20, 60, 140, 0.3);
+  --bubble-bg: rgba(255, 255, 255, 0.55);
+  --assistant-bubble: rgba(255, 255, 255, 0.75);
+  --user-bubble: rgba(17, 82, 214, 0.85);
+  --avatar-bg: rgba(255, 255, 255, 0.6);
+  --composer-bg: #103a99;
+  --history-pill: rgba(16, 58, 153, 0.25);
+  --nav-pill: rgba(31, 87, 201, 0.35);
+  --accent: #1f57c9;
+  --accent-muted: rgba(31, 87, 201, 0.25);
+  --divider: rgba(7, 40, 102, 0.25);
+  --text-primary: #0a1a3b;
+  --text-muted: rgba(10, 26, 59, 0.7);
+  --text-on-accent: #f6fbff;
+}
+
+[data-theme='dark'] {
+  --surface-bg: #020f2f;
+  --main-bg: #031842;
+  --sidebar-bg: #0a2d66;
+  --header-bg: #081d50;
+  --card-bg: #10316b;
+  --chat-bg: #0c234d;
+  --chat-border: rgba(19, 58, 123, 0.55);
+  --bubble-bg: rgba(12, 38, 88, 0.9);
+  --assistant-bubble: rgba(16, 65, 140, 0.8);
+  --user-bubble: rgba(31, 87, 201, 0.85);
+  --avatar-bg: rgba(255, 255, 255, 0.12);
+  --composer-bg: #103a99;
+  --history-pill: rgba(31, 57, 130, 0.7);
+  --nav-pill: rgba(28, 55, 111, 0.65);
+  --accent: #4f80ff;
+  --accent-muted: rgba(79, 128, 255, 0.35);
+  --divider: rgba(79, 128, 255, 0.25);
+  --text-primary: #e2ecff;
+  --text-muted: rgba(226, 236, 255, 0.75);
+  --text-on-accent: #0a122f;
+}
