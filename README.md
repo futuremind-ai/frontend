@@ -91,6 +91,36 @@ gcloud run services update futuremind \
   --set-env-vars OPENAI_API_KEY=your_openai_api_key,CHATKIT_WORKFLOW_ID=your_workflow_id
 ```
 
+## Deploy to Cloudflare Workers
+
+Cloudflare Workers can’t run the Python/FastAPI server, so this repo includes a Worker equivalent of the session endpoint in `worker/index.ts` plus a `wrangler.toml` that serves the built frontend from `static/`.
+
+1) Update the Worker name in `wrangler.toml` (must be unique in your Cloudflare account).
+
+2) Build the static assets:
+
+```bash
+npm ci
+npm run build
+```
+
+3) Authenticate Wrangler and configure secrets:
+
+```bash
+npx wrangler login
+npx wrangler secret put OPENAI_API_KEY
+# optional (otherwise the demo workflow id is used)
+npx wrangler secret put CHATKIT_WORKFLOW_ID
+```
+
+4) Deploy:
+
+```bash
+npx wrangler deploy
+```
+
+Open the deployed Worker URL; the page will call `POST /api/chatkit/session` on the same origin.
+
 ## Deployment notes
 
 - Keep `.env` out of version control.  
