@@ -91,20 +91,31 @@ gcloud run services update futuremind \
   --set-env-vars OPENAI_API_KEY=your_openai_api_key,CHATKIT_WORKFLOW_ID=your_workflow_id
 ```
 
-## Deploy to Cloudflare Workers
+## Deploy to Cloudflare Pages (recommended)
 
-Cloudflare Workers can’t run the Python/FastAPI server, so this repo includes a Worker equivalent of the session endpoint in `worker/index.ts` plus a `wrangler.toml` that serves the built frontend from `static/`.
+Cloudflare Pages serves the built frontend and runs the session endpoint as a Pages Function (`functions/api/chatkit/session.ts`).
 
-1) Update the Worker name in `wrangler.toml` (must be unique in your Cloudflare account).
+Build settings in the Pages dashboard:
+- Build command: `npm ci && npm run build -- --base=/`
+- Build output directory: `static`
 
-2) Build the static assets:
+Then set secrets in your Pages project:
+- `OPENAI_API_KEY` (required)
+- `CHATKIT_WORKFLOW_ID` (optional; otherwise the demo workflow id is used)
+- `CHATKIT_API_BASE` (optional; defaults to `https://api.openai.com`)
+
+## Deploy to Cloudflare Workers (alternative)
+
+If you prefer a standalone Worker (serving both the API and static assets), use `wrangler.worker.toml`.
+
+1) Build the static assets:
 
 ```bash
 npm ci
 npm run build
 ```
 
-3) Authenticate Wrangler and configure secrets:
+2) Authenticate Wrangler and configure secrets:
 
 ```bash
 npx wrangler login
@@ -113,10 +124,10 @@ npx wrangler secret put OPENAI_API_KEY
 npx wrangler secret put CHATKIT_WORKFLOW_ID
 ```
 
-4) Deploy:
+3) Deploy:
 
 ```bash
-npx wrangler deploy
+npx wrangler deploy --config wrangler.worker.toml
 ```
 
 Open the deployed Worker URL; the page will call `POST /api/chatkit/session` on the same origin.

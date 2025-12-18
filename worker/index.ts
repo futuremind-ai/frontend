@@ -37,7 +37,7 @@ async function handleCreateChatkitSession(request: Request, env: Env): Promise<R
   const userId = payload.user_id || 'guest-user';
 
   const apiBase = env.CHATKIT_API_BASE || 'https://api.openai.com';
-  const sessionUrl = `${apiBase.replace(/\\/+$/, '')}/v1/chatkit/sessions`;
+  const sessionUrl = `${apiBase.replace(/\/+$/, '')}/v1/chatkit/sessions`;
 
   const upstreamResponse = await fetch(sessionUrl, {
     method: 'POST',
@@ -84,7 +84,7 @@ function toAssetRequest(request: Request) {
   }
 
   if (url.pathname.startsWith('/static/')) {
-    url.pathname = url.pathname.replace(/^\\/static/, '') || '/';
+    url.pathname = url.pathname.replace(/^\/static/, '') || '/';
     if (url.pathname === '/') url.pathname = '/index.html';
   }
 
