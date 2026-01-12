@@ -43,7 +43,9 @@ cp .env.example .env
 copy .env.example .env
 ```
 
-Edit `.env` and set `OPENAI_API_KEY` (and change the workflow ID if you use a different one).
+Edit `.env` and set `OPENAI_API_KEY`. To compare two workflows side-by-side, also set:
+- `CHATKIT_RAG_WORKFLOW_ID`
+- `CHATKIT_FINETUNE_WORKFLOW_ID`
 
 ## 4. Build the frontend
 
@@ -101,7 +103,9 @@ Build settings in the Pages dashboard:
 
 Then set secrets in your Pages project:
 - `OPENAI_API_KEY` (required)
-- `CHATKIT_WORKFLOW_ID` (optional; otherwise the demo workflow id is used)
+- `CHATKIT_RAG_WORKFLOW_ID` (required for side-by-side comparison)
+- `CHATKIT_FINETUNE_WORKFLOW_ID` (required for side-by-side comparison)
+- `CHATKIT_WORKFLOW_ID` (optional fallback; otherwise the demo workflow id is used)
 - `CHATKIT_API_BASE` (optional; defaults to `https://api.openai.com`)
 
 ## Deploy to Cloudflare Workers (alternative)
@@ -120,7 +124,10 @@ npm run build
 ```bash
 npx wrangler login
 npx wrangler secret put OPENAI_API_KEY
-# optional (otherwise the demo workflow id is used)
+# optional (for side-by-side comparison)
+npx wrangler secret put CHATKIT_RAG_WORKFLOW_ID
+npx wrangler secret put CHATKIT_FINETUNE_WORKFLOW_ID
+# optional fallback (otherwise the demo workflow id is used)
 npx wrangler secret put CHATKIT_WORKFLOW_ID
 ```
 

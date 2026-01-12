@@ -25,6 +25,7 @@ class SessionRequest(BaseModel):
     user_id: str | None = None
     workflow_id: str | None = None
     refresh: str | None = None
+    variant: str | None = None
 
 
 @app.post("/api/chatkit/session")
@@ -36,11 +37,28 @@ async def create_chatkit_session(payload: SessionRequest) -> dict[str, str | Non
             detail="Missing OPENAI_API_KEY environment variable.",
         )
 
-    workflow_id = (
-        payload.workflow_id
-        or os.getenv("CHATKIT_WORKFLOW_ID")
-        or "wf_68e50713b74081908fdf7dbaac08921505ab1be93608417d"
-    )
+    workflow_id = payload.workflow_id
+    if not workflow_id:
+        variant = (payload.variant or "").strip().lower()
+        if variant in {"rag", "retrieval"}:
+            workflow_id = os.getenv("CHATKIT_RAG_WORKFLOW_ID")
+            if not workflow_id:
+                raise HTTPException(
+                    status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                    detail="Missing CHATKIT_RAG_WORKFLOW_ID environment variable.",
+                )
+        elif variant in {"finetune", "fine-tune", "ft"}:
+            workflow_id = os.getenv("CHATKIT_FINETUNE_WORKFLOW_ID")
+            if not workflow_id:
+                raise HTTPException(
+                    status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                    detail="Missing CHATKIT_FINETUNE_WORKFLOW_ID environment variable.",
+                )
+        else:
+            workflow_id = os.getenv("CHATKIT_WORKFLOW_ID")
+
+    if not workflow_id:
+        workflow_id = "wf_68e50713b74081908fdf7dbaac08921505ab1be93608417d"
 
     api_base = os.getenv("CHATKIT_API_BASE", "https://api.openai.com")
 

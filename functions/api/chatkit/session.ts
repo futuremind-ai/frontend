@@ -2,11 +2,14 @@ type SessionRequest = {
   user_id?: string | null;
   workflow_id?: string | null;
   refresh?: string | null;
+  variant?: string | null;
 };
 
 type Env = {
   OPENAI_API_KEY?: string;
   CHATKIT_WORKFLOW_ID?: string;
+  CHATKIT_RAG_WORKFLOW_ID?: string;
+  CHATKIT_FINETUNE_WORKFLOW_ID?: string;
   CHATKIT_API_BASE?: string;
 };
 
@@ -48,7 +51,27 @@ export async function onRequest(context: {
 
   const payload = (await parseJson<SessionRequest>(request)) ?? {};
 
-  const workflowId = payload.workflow_id || env.CHATKIT_WORKFLOW_ID || DEFAULT_WORKFLOW_ID;
+  let workflowId = payload.workflow_id || null;
+  if (!workflowId) {
+    const variant = (payload.variant || '').toLowerCase().trim();
+    if (variant === 'rag' || variant === 'retrieval') {
+      workflowId = env.CHATKIT_RAG_WORKFLOW_ID || null;
+      if (!workflowId) {
+        return jsonResponse({ error: 'Missing CHATKIT_RAG_WORKFLOW_ID environment variable.' }, { status: 500 });
+      }
+    } else if (variant === 'finetune' || variant === 'fine-tune' || variant === 'ft') {
+      workflowId = env.CHATKIT_FINETUNE_WORKFLOW_ID || null;
+      if (!workflowId) {
+        return jsonResponse({ error: 'Missing CHATKIT_FINETUNE_WORKFLOW_ID environment variable.' }, { status: 500 });
+      }
+    } else {
+      workflowId = env.CHATKIT_WORKFLOW_ID || null;
+    }
+  }
+
+  if (!workflowId) {
+    workflowId = DEFAULT_WORKFLOW_ID;
+  }
   const userId = payload.user_id || 'guest-user';
 
   const apiBase = env.CHATKIT_API_BASE || 'https://api.openai.com';
