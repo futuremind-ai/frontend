@@ -61,7 +61,7 @@ This emits the Vite build to `static/` which FastAPI serves at `/static`. For lo
 uvicorn server:app --reload
 ```
 
-Open [http://localhost:8000](http://localhost:8000/) in your browser. Use `/a` or `/b` to open each assistant. The page loads `chatkit.js`, calls `/api/chatkit/session` with a variant, and renders the standard ChatKit UI.
+Open [http://localhost:8000](http://localhost:8000/) in your browser. Use `/a` or `/b` to open each assistant. Update `WORKFLOW_ID_A` and `WORKFLOW_ID_B` in `index.html` to point to the RAG and fine-tuned workflow IDs, respectively. The page loads `chatkit.js`, calls `/api/chatkit/session` with the selected workflow id, and renders the standard ChatKit UI.
 
 ## File structure
 

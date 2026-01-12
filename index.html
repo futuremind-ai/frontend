@@ -17,184 +17,96 @@
         align-items: center;
         justify-content: center;
         height: 100%;
-        padding: 20px;
+        padding: 16px;
         box-sizing: border-box;
-      }
-      .panel {
-        display: flex;
-        flex-direction: column;
-        width: min(760px, 100%);
-        height: min(800px, 100%);
-        background: #ffffff;
-        border-radius: 16px;
-        border: 1px solid #e6e6e6;
-        box-shadow: 0 12px 28px rgba(15, 15, 15, 0.1);
-        overflow: hidden;
-      }
-      .panelHeader {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 12px 16px;
-        border-bottom: 1px solid #e6e6e6;
-        background: #f8f8f8;
-        gap: 12px;
-        flex-wrap: wrap;
-      }
-      .panelHeader span {
-        font-weight: 600;
-        color: #1f1f1f;
-      }
-      .panelHeader small {
-        color: #6b6b6b;
-        font-size: 12px;
-        letter-spacing: 0.02em;
-        text-transform: uppercase;
-      }
-      .panelHeader a {
-        font-size: 12px;
-        color: #3366cc;
-        text-decoration: none;
-      }
-      .panelHeader a:hover {
-        text-decoration: underline;
       }
       openai-chatkit {
-        flex: 1;
-        width: 100%;
-        height: 100%;
-        min-height: 520px;
+        width: min(680px, 100%);
+        height: min(760px, 100%);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 8px 24px rgba(15, 15, 15, 0.12);
       }
-      .landing {
-        width: min(720px, 100%);
+      .notice {
+        width: min(680px, 100%);
         background: #ffffff;
-        border-radius: 16px;
+        border-radius: 12px;
         border: 1px solid #e6e6e6;
-        box-shadow: 0 12px 28px rgba(15, 15, 15, 0.1);
-        padding: 32px;
-        box-sizing: border-box;
+        box-shadow: 0 8px 24px rgba(15, 15, 15, 0.08);
+        padding: 20px;
+        text-align: center;
       }
-      .landing h1 {
-        margin: 0 0 12px;
-        font-size: 24px;
-      }
-      .landing p {
-        margin: 0 0 20px;
-        color: #4c4c4c;
-      }
-      .landingLinks {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12px;
-      }
-      .landingLinks a {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 10px 16px;
-        border-radius: 999px;
-        border: 1px solid #1f1f1f;
-        color: #1f1f1f;
+      .notice a {
+        color: #3366cc;
         text-decoration: none;
         font-weight: 600;
       }
-      .landingLinks a:hover {
-        background: #1f1f1f;
-        color: #ffffff;
+      .notice a:hover {
+        text-decoration: underline;
       }
     </style>
   </head>
   <body>
     <main>
-      <section class="panel" id="chat-panel" hidden>
-        <div class="panelHeader">
-          <div>
-            <span id="panel-title">Assistant</span>
-            <small id="panel-subtitle"></small>
-          </div>
-          <a id="switch-link" href="/b">Open the other assistant</a>
-        </div>
-        <openai-chatkit id="chatkit"></openai-chatkit>
-      </section>
-      <section class="landing" id="landing">
-        <h1>Select an assistant</h1>
-        <p>Open each assistant on separate pages to compare responses to the same question.</p>
-        <div class="landingLinks">
-          <a href="/a">Open assistant A</a>
-          <a href="/b">Open assistant B</a>
-        </div>
-      </section>
+      <openai-chatkit id="chatkit" hidden></openai-chatkit>
+      <div id="notice" class="notice" hidden>
+        Open <a href="/a">/a</a> for Assistant A or <a href="/b">/b</a> for Assistant B.
+      </div>
     </main>
 
     <script>
-      function createClientSecretFetcher(variant) {
-        return async function getClientSecret(existing) {
-          const payload = { variant };
-          if (existing) {
-            payload.refresh = existing;
-          }
+      const WORKFLOW_ID_A = 'wf_68e50713b74081908fdf7dbaac08921505ab1be93608417d';
+      const WORKFLOW_ID_B = 'wf_6965266b209c8190bb30c34fcc68f1f300ddcbc86dec0b26';
 
-          const response = await fetch('/api/chatkit/session', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(payload),
-          });
-
-          if (!response.ok) {
-            const errorBody = await response.json().catch(() => ({}));
-            throw new Error(errorBody.error || 'Failed to create ChatKit session');
-          }
-
-          const { client_secret } = await response.json();
-          return client_secret;
-        };
+      function resolveWorkflowId() {
+        const path = window.location.pathname.toLowerCase();
+        if (path === '/a') return WORKFLOW_ID_A;
+        if (path === '/b') return WORKFLOW_ID_B;
+        return null;
       }
 
       async function bootstrapChatKit() {
         await customElements.whenDefined('openai-chatkit');
-        const path = window.location.pathname.toLowerCase();
-        const variant = path === '/a'
-          ? 'rag'
-          : path === '/b'
-            ? 'finetune'
-            : null;
 
-        const chatPanel = document.getElementById('chat-panel');
-        const landing = document.getElementById('landing');
+        const workflowId = resolveWorkflowId();
+        const chatkit = document.getElementById('chatkit');
+        const notice = document.getElementById('notice');
 
-        if (!variant) {
-          if (chatPanel) chatPanel.hidden = true;
-          if (landing) landing.hidden = false;
+        if (!workflowId || workflowId.includes('YOUR_')) {
+          if (notice) notice.hidden = false;
+          if (chatkit) chatkit.hidden = true;
           return;
         }
 
-        if (chatPanel) chatPanel.hidden = false;
-        if (landing) landing.hidden = true;
+        if (notice) notice.hidden = true;
+        if (chatkit) chatkit.hidden = false;
 
-        const title = document.getElementById('panel-title');
-        const subtitle = document.getElementById('panel-subtitle');
-        const switchLink = document.getElementById('switch-link');
+        chatkit.setOptions({
+          api: {
+            async getClientSecret(existing) {
+              const payload = { workflow_id: workflowId };
+              if (existing) {
+                payload.refresh = existing;
+              }
 
-        if (title) {
-          title.textContent = variant === 'rag' ? 'Assistant A' : 'Assistant B';
-        }
-        if (subtitle) {
-          subtitle.textContent = 'Anonymous';
-        }
-        if (switchLink) {
-          switchLink.href = variant === 'rag' ? '/b' : '/a';
-        }
+              const response = await fetch('/api/chatkit/session', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(payload),
+              });
 
-        const chatkit = document.getElementById('chatkit');
-        if (chatkit) {
-          chatkit.setOptions({
-            api: {
-              getClientSecret: createClientSecretFetcher(variant),
+              if (!response.ok) {
+                const errorBody = await response.json().catch(() => ({}));
+                throw new Error(errorBody.error || 'Failed to create ChatKit session');
+              }
+
+              const { client_secret } = await response.json();
+              return client_secret;
             },
-          });
-        }
+          },
+        });
       }
 
       bootstrapChatKit().catch((error) => {
