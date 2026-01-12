@@ -14,9 +14,8 @@
       }
       main {
         display: flex;
-        align-items: stretch;
+        align-items: center;
         justify-content: center;
-        gap: 24px;
         height: 100%;
         padding: 20px;
         box-sizing: border-box;
@@ -24,9 +23,8 @@
       .panel {
         display: flex;
         flex-direction: column;
-        flex: 1;
-        min-width: 280px;
-        max-width: 720px;
+        width: min(760px, 100%);
+        height: min(800px, 100%);
         background: #ffffff;
         border-radius: 16px;
         border: 1px solid #e6e6e6;
@@ -40,6 +38,8 @@
         padding: 12px 16px;
         border-bottom: 1px solid #e6e6e6;
         background: #f8f8f8;
+        gap: 12px;
+        flex-wrap: wrap;
       }
       .panelHeader span {
         font-weight: 600;
@@ -51,37 +51,78 @@
         letter-spacing: 0.02em;
         text-transform: uppercase;
       }
+      .panelHeader a {
+        font-size: 12px;
+        color: #3366cc;
+        text-decoration: none;
+      }
+      .panelHeader a:hover {
+        text-decoration: underline;
+      }
       openai-chatkit {
         flex: 1;
         width: 100%;
         height: 100%;
         min-height: 520px;
       }
-      @media (max-width: 960px) {
-        main {
-          flex-direction: column;
-        }
-        .panel {
-          max-width: none;
-        }
+      .landing {
+        width: min(720px, 100%);
+        background: #ffffff;
+        border-radius: 16px;
+        border: 1px solid #e6e6e6;
+        box-shadow: 0 12px 28px rgba(15, 15, 15, 0.1);
+        padding: 32px;
+        box-sizing: border-box;
+      }
+      .landing h1 {
+        margin: 0 0 12px;
+        font-size: 24px;
+      }
+      .landing p {
+        margin: 0 0 20px;
+        color: #4c4c4c;
+      }
+      .landingLinks {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .landingLinks a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 16px;
+        border-radius: 999px;
+        border: 1px solid #1f1f1f;
+        color: #1f1f1f;
+        text-decoration: none;
+        font-weight: 600;
+      }
+      .landingLinks a:hover {
+        background: #1f1f1f;
+        color: #ffffff;
       }
     </style>
   </head>
   <body>
     <main>
-      <section class="panel">
+      <section class="panel" id="chat-panel" hidden>
         <div class="panelHeader">
-          <span>Assistant A</span>
-          <small>Anonymous</small>
+          <div>
+            <span id="panel-title">Assistant</span>
+            <small id="panel-subtitle"></small>
+          </div>
+          <a id="switch-link" href="/b">Open the other assistant</a>
         </div>
-        <openai-chatkit id="chatkit-left"></openai-chatkit>
+        <openai-chatkit id="chatkit"></openai-chatkit>
       </section>
-      <section class="panel">
-        <div class="panelHeader">
-          <span>Assistant B</span>
-          <small>Anonymous</small>
+      <section class="landing" id="landing">
+        <h1>Select an assistant</h1>
+        <p>Open each assistant on separate pages to compare responses to the same question.</p>
+        <div class="landingLinks">
+          <a href="/a">Open assistant A</a>
+          <a href="/b">Open assistant B</a>
         </div>
-        <openai-chatkit id="chatkit-right"></openai-chatkit>
       </section>
     </main>
 
@@ -113,22 +154,44 @@
 
       async function bootstrapChatKit() {
         await customElements.whenDefined('openai-chatkit');
+        const path = window.location.pathname.toLowerCase();
+        const variant = path === '/a'
+          ? 'rag'
+          : path === '/b'
+            ? 'finetune'
+            : null;
 
-        const left = document.getElementById('chatkit-left');
-        const right = document.getElementById('chatkit-right');
+        const chatPanel = document.getElementById('chat-panel');
+        const landing = document.getElementById('landing');
 
-        if (left) {
-          left.setOptions({
-            api: {
-              getClientSecret: createClientSecretFetcher('rag'),
-            },
-          });
+        if (!variant) {
+          if (chatPanel) chatPanel.hidden = true;
+          if (landing) landing.hidden = false;
+          return;
         }
 
-        if (right) {
-          right.setOptions({
+        if (chatPanel) chatPanel.hidden = false;
+        if (landing) landing.hidden = true;
+
+        const title = document.getElementById('panel-title');
+        const subtitle = document.getElementById('panel-subtitle');
+        const switchLink = document.getElementById('switch-link');
+
+        if (title) {
+          title.textContent = variant === 'rag' ? 'Assistant A' : 'Assistant B';
+        }
+        if (subtitle) {
+          subtitle.textContent = 'Anonymous';
+        }
+        if (switchLink) {
+          switchLink.href = variant === 'rag' ? '/b' : '/a';
+        }
+
+        const chatkit = document.getElementById('chatkit');
+        if (chatkit) {
+          chatkit.setOptions({
             api: {
-              getClientSecret: createClientSecretFetcher('finetune'),
+              getClientSecret: createClientSecretFetcher(variant),
             },
           });
         }
