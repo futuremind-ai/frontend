@@ -59,3 +59,41 @@
   border-color: var(--zap-cyan);
   color: var(--ink);
 }
+
+.disabled {
+  opacity: 0.4;
+  cursor: default;
+  pointer-events: none;
+}
+
+.subjectsToggle {
+  border-radius: 0;
+}
+
+.chevron {
+  margin-left: auto;
+  font-size: 10px;
+  opacity: 0.6;
+}
+
+.subList {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 4px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.subLink {
+  display: block;
+  padding: 6px 8px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  text-decoration: none;
+  transition: color 0.15s var(--ease);
+}
+
+.subLink:hover {
+  color: var(--accent);
+}
