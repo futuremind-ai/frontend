@@ -1,3 +1,5 @@
+import chatConfig from '../shared/chat-config.json';
+
 type SessionRequest = {
   user_id?: string | null;
   workflow_id?: string | null;
@@ -7,6 +9,7 @@ type SessionRequest = {
 
 type Env = {
   OPENAI_API_KEY?: string;
+  OPENAI_VECTOR_STORE_ID?: string;
   CHATKIT_WORKFLOW_ID?: string;
   CHATKIT_RAG_WORKFLOW_ID?: string;
   CHATKIT_FINETUNE_WORKFLOW_ID?: string;
@@ -14,7 +17,68 @@ type Env = {
   ASSETS: { fetch: (request: Request) => Promise<Response> };
 };
 
-const DEFAULT_WORKFLOW_ID = 'wf_68e50713b74081908fdf7dbaac08921505ab1be93608417d';
+const SYSTEM_PROMPT = chatConfig.systemPrompt;
+
+function buildRagTools(vectorStoreId: string) {
+  return chatConfig.ragTools.map((tool: any) =>
+    tool.type === 'file_search' && vectorStoreId
+      ? { ...tool, vector_store_ids: [vectorStoreId] }
+      : tool
+  );
+}
+
+async function handleChat(request: Request, env: Env): Promise<Response> {
+  const apiKey = env.OPENAI_API_KEY;
+  if (!apiKey) return jsonResponse({ error: 'Missing OPENAI_API_KEY' }, { status: 500 });
+
+  let body: any = {};
+  try { body = await request.json(); } catch { /* empty body */ }
+
+  const history: { role: string; content: string }[] = Array.isArray(body.history) ? body.history : [];
+  const message: string = typeof body.message === 'string' ? body.message : '';
+  if (!message) return jsonResponse({ error: 'message is required' }, { status: 400 });
+
+  const inputMessages = [
+    ...history.map((m) => ({ role: m.role, content: m.content })),
+    { role: 'user', content: message },
+  ];
+
+  const res = await fetch('https://api.openai.com/v1/responses', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${apiKey}`,
+    },
+    body: JSON.stringify({
+      model: 'gpt-4.1',
+      instructions: SYSTEM_PROMPT,
+      input: inputMessages,
+      tools: buildRagTools(env.OPENAI_VECTOR_STORE_ID || ''),
+      temperature: 1,
+      top_p: 1,
+      max_output_tokens: 2048,
+    }),
+  });
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({})) as any;
+    return jsonResponse({ error: err?.error?.message || 'OpenAI request failed' }, { status: res.status });
+  }
+
+  const data = await res.json() as any;
+  // output_text is a convenience property but may be absent when tools run;
+  // fall back to extracting text from the output array directly.
+  const text: string =
+    data.output_text ??
+    (data.output as any[])
+      ?.filter((item: any) => item.type === 'message')
+      ?.flatMap((item: any) => item.content ?? [])
+      ?.filter((c: any) => c.type === 'output_text')
+      ?.map((c: any) => c.text ?? '')
+      ?.join('') ??
+    '';
+  return jsonResponse({ message: text });
+}
 
 function jsonResponse(body: unknown, init: ResponseInit & { status?: number } = {}) {
   const headers = new Headers(init.headers);
@@ -55,7 +119,7 @@ async function handleCreateChatkitSession(request: Request, env: Env): Promise<R
   }
 
   if (!workflowId) {
-    workflowId = DEFAULT_WORKFLOW_ID;
+    workflowId = env.CHATKIT_RAG_WORKFLOW_ID || '';
   }
   const userId = payload.user_id || 'guest-user';
 
@@ -123,6 +187,12 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
 
+    if (url.pathname === '/api/chat') {
+      if (request.method === 'OPTIONS') return new Response(null, { status: 204 });
+      if (request.method !== 'POST') return jsonResponse({ error: 'Method Not Allowed' }, { status: 405 });
+      return handleChat(request, env);
+    }
+
     if (url.pathname === '/api/chatkit/session') {
       if (request.method === 'OPTIONS') {
         return new Response(null, { status: 204 });
@@ -131,6 +201,28 @@ export default {
         return jsonResponse({ error: 'Method Not Allowed' }, { status: 405 });
       }
       return handleCreateChatkitSession(request, env);
+    }
+
+    if (url.pathname === '/api/ics') {
+      if (request.method !== 'GET') return jsonResponse({ error: 'Method Not Allowed' }, { status: 405 });
+      const target = url.searchParams.get('url');
+      if (!target) return new Response('missing url', { status: 400 });
+      let parsed: URL;
+      try { parsed = new URL(target); } catch { return new Response('bad url', { status: 400 }); }
+      if (parsed.protocol === 'webcal:' || parsed.protocol === 'http:') parsed.protocol = 'https:';
+      if (parsed.protocol !== 'https:') return new Response('https only', { status: 400 });
+      let upstream: Response;
+      try {
+        upstream = await fetch(parsed.toString(), { headers: { 'User-Agent': 'futuremind-ai/1.0' } });
+      } catch {
+        return new Response('fetch failed', { status: 502 });
+      }
+      const text = await upstream.text();
+      if (!text.trimStart().startsWith('BEGIN:VCALENDAR')) return new Response('not an ICS feed', { status: 502 });
+      return new Response(text, {
+        status: 200,
+        headers: { 'content-type': 'text/calendar; charset=utf-8', 'cache-control': 'public, max-age=300' },
+      });
     }
 
     if (url.pathname.startsWith('/api/')) {

@@ -1,8 +1,10 @@
 import { NavLink } from 'react-router-dom';
-import { useTheme } from '../../hooks/useTheme.js';
+import { useTheme } from '../../hooks/useTheme.jsx';
+import { useTimetable } from '../../store/TimetableContext.jsx';
 import styles from './Header.module.css';
 
 const navItems = [
+  { label: 'Chat', path: '/', end: true },
   { label: 'Calendar/Timetables', path: '/calendar' },
   { label: 'Travel Helper', path: '/travel-helper' },
   { label: 'Prepare for Exams', path: '/prepare-for-exams' },
@@ -10,18 +12,19 @@ const navItems = [
   { label: 'Revision Websites', path: '/revision-websites' },
 ];
 
-const Header = ({ onToggleLeft, onToggleRight }) => {
+const Header = () => {
   const { theme, setTheme } = useTheme();
+  const { icsUrl, getNextLesson } = useTimetable();
+  const nextLesson = getNextLesson(new Date());
 
   return (
     <header className={styles.header}>
       <div className={styles.brandBlock}>
-        <button type="button" className={styles.drawerButton} onClick={onToggleLeft} aria-label="Toggle search history">
-          ☰
-        </button>
         <div className={styles.logoGroup}>
-          <div className={styles.logoBadge}>Latymer Upper School</div>
-          <span className={styles.brandName}>FutureMind AI</span>
+          <div className={styles.crestBadge}>Latymer Upper School</div>
+          <span className={styles.brandName}>
+            FutureMind <span className={styles.ai}>AI</span>
+          </span>
         </div>
       </div>
 
@@ -30,6 +33,7 @@ const Header = ({ onToggleLeft, onToggleRight }) => {
           <NavLink
             key={item.path}
             to={item.path}
+            end={item.end}
             className={({ isActive }) => `${styles.navLink} ${isActive ? styles.active : ''}`}
           >
             {item.label}
@@ -40,19 +44,22 @@ const Header = ({ onToggleLeft, onToggleRight }) => {
       <div className={styles.rightArea}>
         <div className={styles.lessonCard}>
           <span className={styles.lessonLabel}>Next Lesson</span>
-          <strong>Computing • D9 • 12:00</strong>
+          {nextLesson ? (
+            <strong>{nextLesson.subject} · {nextLesson.room} · {nextLesson.startLabel}</strong>
+          ) : icsUrl ? (
+            <strong className={styles.lessonMuted}>No upcoming lessons</strong>
+          ) : (
+            <strong className={styles.lessonMuted}>Not connected</strong>
+          )}
         </div>
         <div className={styles.actions}>
-          <button type="button" className={styles.drawerButton} onClick={onToggleRight} aria-label="Toggle quick actions">
-            ☰
-          </button>
           <label className={styles.themeToggle}>
             <input
               type="checkbox"
               checked={theme === 'dark'}
               onChange={(event) => setTheme(event.target.checked ? 'dark' : 'light')}
             />
-            <span>{theme === 'dark' ? 'Dark' : 'Light'} theme</span>
+            <span>{theme === 'dark' ? 'Dark' : 'Light'}</span>
           </label>
         </div>
       </div>

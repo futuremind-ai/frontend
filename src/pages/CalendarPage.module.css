@@ -1,50 +1,62 @@
 .calendar {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
 }
 
-.header {
+.calHeader {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-}
-
-.header h1 {
-  margin: 0;
-  font-size: 28px;
+  align-items: flex-end;
+  gap: 16px;
 }
 
 .button {
-  background: var(--accent);
-  color: var(--text-on-accent);
-  border: none;
-  padding: 10px 16px;
-  border-radius: 999px;
-  cursor: pointer;
+  border: 1px solid var(--accent);
+  padding: 8px 14px;
   font-weight: 600;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  align-self: flex-end;
+  transition: background var(--dur-quick) var(--ease), color var(--dur-quick) var(--ease);
 }
 
+.button:hover {
+  background: var(--accent);
+  color: var(--text-on-accent);
+}
+
+/* Grid: gaps between columns show through divider-coloured background */
 .grid {
   display: grid;
-  gap: 18px;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 2px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  background: var(--divider);
+  border: 1px solid var(--divider);
+  overflow: visible;
 }
 
 .column {
   background: var(--card-bg);
-  border-radius: 18px;
   padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 12px;
+  overflow: visible;
 }
 
-.column h2 {
+.dayLabel {
   margin: 0;
-  font-size: 18px;
+  font-family: var(--font-mono);
+  font-size: 11px;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: var(--accent);
+  letter-spacing: 0.16em;
+  font-weight: 500;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--divider);
 }
 
 .column ul {
@@ -53,27 +65,253 @@
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
-.column li {
+.lesson {
+  position: relative;
   background: var(--main-bg);
-  border-radius: 14px;
-  padding: 12px;
+  padding: 8px 10px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  box-shadow: inset 0 0 0 1px var(--divider);
+  gap: 2px;
+  border-left: 2px solid var(--accent);
+  cursor: default;
+  overflow: visible;
 }
 
-.time {
-  font-size: 12px;
-  color: var(--text-muted);
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
+/* Rotate accent colours for variety */
+.lesson:nth-child(3n) {
+  border-left-color: var(--zap-cyan);
+}
+
+.lesson:nth-child(4n) {
+  border-left-color: var(--zap-lime);
+}
+
+.subject {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .room {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Hover tooltip */
+.tooltip {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 6px);
+  z-index: 200;
+  min-width: 200px;
+  max-width: 260px;
+  background: var(--card-bg);
+  border: 1px solid var(--divider);
+  box-shadow: var(--shadow-pop);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.15s var(--ease), transform 0.15s var(--ease);
+}
+
+.lesson:hover .tooltip {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.tooltipTime {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+.tooltipSubject {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.tooltipTeacher {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--zap-cyan);
+  letter-spacing: 0.08em;
+}
+
+.tooltipRoom {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
+}
+
+/* Subscription control row */
+.subscriptionControl {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.urlInputRow {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.urlInput {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 7px 10px;
+  border: 1px solid var(--divider);
+  background: var(--card-bg);
+  color: var(--text-primary);
+  outline: none;
+  width: 280px;
+  letter-spacing: 0.04em;
+}
+
+.urlInput:focus {
+  border-color: var(--accent);
+}
+
+.buttonGhost {
+  border: 1px solid var(--divider);
+  padding: 8px 14px;
+  font-weight: 600;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  transition: border-color var(--dur-quick) var(--ease);
+}
+
+.buttonGhost:hover {
+  border-color: var(--text-muted);
+}
+
+.connectedPill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  padding: 7px 12px;
+  border: 1px solid var(--divider);
+  background: var(--card-bg);
+}
+
+.connectedDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--zap-lime);
+  flex-shrink: 0;
+}
+
+.connectedHost {
+  color: var(--text-primary);
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pillAction {
+  background: none;
+  border: none;
+  color: var(--accent);
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  padding: 0;
+}
+
+.pillAction:hover {
+  text-decoration: underline;
+}
+
+.pillSep {
+  color: var(--divider);
+  user-select: none;
+}
+
+.statusLoading {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.statusError {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: #f87171;
+  letter-spacing: 0.06em;
+  max-width: 320px;
+  text-align: right;
+}
+
+/* Week switcher */
+.weekNav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.weekRange {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
+}
+
+/* Empty / no-lessons states */
+.empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+  font-family: var(--font-mono);
   font-size: 13px;
   color: var(--text-muted);
+  letter-spacing: 0.06em;
+  border: 1px dashed var(--divider);
+}
+
+.noLessons {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
+  padding: 6px 0;
 }

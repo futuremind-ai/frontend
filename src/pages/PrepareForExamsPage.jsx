@@ -1,4 +1,5 @@
-import styles from './PrepareForExamsPage.module.css';
+import InfoCardGrid from '../components/common/InfoCardGrid.jsx';
+import PageSection from '../components/common/PageSection.jsx';
 
 const tips = [
   {
@@ -16,18 +17,12 @@ const tips = [
 ];
 
 const PrepareForExamsPage = () => (
-  <section className={styles.page}>
-    <h1>Prepare for Exams</h1>
-    <p className={styles.lede}>FutureMind can help organise your schedule while these quick wins boost your revision.</p>
-    <ul className={styles.tipList}>
-      {tips.map((tip) => (
-        <li key={tip.title}>
-          <h2>{tip.title}</h2>
-          <p>{tip.description}</p>
-        </li>
-      ))}
-    </ul>
-  </section>
+  <PageSection
+    title="Prepare for Exams"
+    intro="FutureMind can help organise your schedule while these quick wins boost your revision."
+  >
+    <InfoCardGrid items={tips} />
+  </PageSection>
 );
 
 export default PrepareForExamsPage;

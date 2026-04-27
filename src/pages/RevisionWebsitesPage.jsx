@@ -1,4 +1,5 @@
-import styles from './RevisionPage.module.css';
+import InfoCardGrid from '../components/common/InfoCardGrid.jsx';
+import PageSection from '../components/common/PageSection.jsx';
 
 const websites = [
   { name: 'BBC Bitesize', description: 'Concise topic summaries and quizzes tailored to UK curricula.' },
@@ -7,19 +8,12 @@ const websites = [
 ];
 
 const RevisionWebsitesPage = () => (
-  <section className={styles.page}>
-    <h1>Revision Websites</h1>
-    <p className={styles.subtitle}>Trusted platforms recommended by teachers and older students.</p>
-    <div className={styles.cardGrid}>
-      {websites.map((site) => (
-        <article key={site.name} className={styles.card}>
-          <h2>{site.name}</h2>
-          <p>{site.description}</p>
-          <button type="button">Visit website</button>
-        </article>
-      ))}
-    </div>
-  </section>
+  <PageSection
+    title="Revision Websites"
+    intro="Trusted platforms recommended by teachers and older students."
+  >
+    <InfoCardGrid items={websites} titleKey="name" actionLabel="Visit website" />
+  </PageSection>
 );
 
 export default RevisionWebsitesPage;

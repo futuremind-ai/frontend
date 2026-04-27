@@ -1,9 +1,10 @@
 import { useState } from 'react';
+import { ChatHistoryProvider } from '../../store/ChatHistoryContext.jsx';
+import { TimetableProvider } from '../../store/TimetableContext.jsx';
 import Header from './Header.jsx';
-import SidebarSearchHistory from './SidebarSearchHistory.jsx';
+import SidebarChatHistory from './SidebarChatHistory.jsx';
 import SidebarQuickActions from './SidebarQuickActions.jsx';
 import CollapsibleToggleButton from './CollapsibleToggleButton.jsx';
-import { SearchHistoryProvider } from '../../store/SearchHistoryContext.jsx';
 import styles from './ShellLayout.module.css';
 
 const ShellLayout = ({ children }) => {
@@ -11,36 +12,34 @@ const ShellLayout = ({ children }) => {
   const [rightOpen, setRightOpen] = useState(true);
 
   return (
-    <SearchHistoryProvider>
+    <ChatHistoryProvider>
+    <TimetableProvider>
       <div className={styles.appShell}>
-        <Header
-          onToggleLeft={() => setLeftOpen((open) => !open)}
-          onToggleRight={() => setRightOpen((open) => !open)}
-        />
+        <Header />
         <div className={styles.contentRow}>
-          <aside className={`${styles.side} ${leftOpen ? styles.sideOpen : styles.sideClosed}`}>
-            <SidebarSearchHistory />
-          </aside>
+          <div className={styles.leftGroup}>
+            <aside
+              className={`${styles.side} ${styles.leftSide} ${leftOpen ? styles.sideOpen : styles.sideClosed}`}
+            >
+              <SidebarChatHistory />
+            </aside>
+            <CollapsibleToggleButton position="left" open={leftOpen} onClick={() => setLeftOpen((open) => !open)} />
+          </div>
 
           <main className={styles.mainArea}>{children}</main>
 
-          <aside className={`${styles.side} ${rightOpen ? styles.sideOpen : styles.sideClosed}`}>
-            <SidebarQuickActions />
-          </aside>
+          <div className={styles.rightGroup}>
+            <CollapsibleToggleButton position="right" open={rightOpen} onClick={() => setRightOpen((open) => !open)} />
+            <aside
+              className={`${styles.side} ${styles.rightSide} ${rightOpen ? styles.sideOpen : styles.sideClosed}`}
+            >
+              <SidebarQuickActions />
+            </aside>
+          </div>
         </div>
-
-        <CollapsibleToggleButton
-          position="left"
-          open={leftOpen}
-          onClick={() => setLeftOpen((open) => !open)}
-        />
-        <CollapsibleToggleButton
-          position="right"
-          open={rightOpen}
-          onClick={() => setRightOpen((open) => !open)}
-        />
       </div>
-    </SearchHistoryProvider>
+    </TimetableProvider>
+    </ChatHistoryProvider>
   );
 };
 

@@ -1,0 +1,24 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 68px;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+  color: var(--text-primary);
+}
+
+.intro {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 17px;
+  max-width: 58ch;
+  line-height: var(--lh-body);
+}

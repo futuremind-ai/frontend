@@ -1,4 +1,5 @@
-import styles from './RevisionPage.module.css';
+import InfoCardGrid from '../components/common/InfoCardGrid.jsx';
+import PageSection from '../components/common/PageSection.jsx';
 
 const resources = [
   {
@@ -16,19 +17,12 @@ const resources = [
 ];
 
 const RevisionResourcesPage = () => (
-  <section className={styles.page}>
-    <h1>Revision Resources</h1>
-    <p className={styles.subtitle}>Hand-picked materials to help you prepare for assessments efficiently.</p>
-    <div className={styles.cardGrid}>
-      {resources.map((resource) => (
-        <article key={resource.title} className={styles.card}>
-          <h2>{resource.title}</h2>
-          <p>{resource.description}</p>
-          <button type="button">Open resource</button>
-        </article>
-      ))}
-    </div>
-  </section>
+  <PageSection
+    title="Revision Resources"
+    intro="Hand-picked materials to help you prepare for assessments efficiently."
+  >
+    <InfoCardGrid items={resources} actionLabel="Open resource" />
+  </PageSection>
 );
 
 export default RevisionResourcesPage;

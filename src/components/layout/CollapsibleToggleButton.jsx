@@ -1,7 +1,7 @@
 import styles from './CollapsibleToggleButton.module.css';
 
 const labelMap = {
-  left: { open: 'Hide search history', closed: 'Show search history' },
+  left: { open: 'Hide chat history', closed: 'Show chat history' },
   right: { open: 'Hide quick links', closed: 'Show quick links' },
 };
 
@@ -16,7 +16,9 @@ const CollapsibleToggleButton = ({ position = 'left', open, onClick }) => {
       aria-expanded={open}
       aria-label={label}
     >
-      <span className={styles.inner}>{position === 'left' ? '≪' : '≫'}</span>
+      <span className={styles.inner}>
+        {position === 'left' ? (open ? '‹' : '›') : (open ? '›' : '‹')}
+      </span>
     </button>
   );
 };

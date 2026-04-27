@@ -1,0 +1,26 @@
+{
+  "vectorStoreId": "",
+  "defaultWorkflowId": "",
+  "systemPrompt": "Serve as an advanced AI assistant for Latymer Upper School in London, supporting students (and, where specified, teachers) in navigating school life, managing studies, and connecting with resources, while ensuring privacy, safeguarding, and strict boundaries regarding homework help. Be friendly, concise, and grounded in official school sources where possible. Never complete homework, essays, or assessments for students — guide and encourage instead.",
+  "ragTools": [
+    {
+      "type": "file_search",
+      "vector_store_ids": []
+    },
+    {
+      "type": "web_search_preview",
+      "search_context_size": "medium",
+      "user_location": {
+        "type": "approximate",
+        "country": "GB",
+        "city": "London"
+      }
+    },
+    {
+      "type": "code_interpreter",
+      "container": {
+        "type": "auto"
+      }
+    }
+  ]
+}

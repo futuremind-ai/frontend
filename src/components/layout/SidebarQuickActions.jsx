@@ -1,4 +1,5 @@
 import styles from './SidebarQuickActions.module.css';
+import SidebarSectionTitle from './SidebarSectionTitle.jsx';
 
 const quickActions = [
   { label: 'Attendance Records', icon: '🗂️', href: 'https://example.com/attendance' },
@@ -13,6 +14,7 @@ const quickActions = [
 
 const SidebarQuickActions = () => (
   <div className={styles.wrapper}>
+    <SidebarSectionTitle className={styles.title}>Quick Links</SidebarSectionTitle>
     <ul className={styles.list}>
       {quickActions.map((action) => (
         <li key={action.label}>

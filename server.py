@@ -1,11 +1,15 @@
 import os
+import json
 from pathlib import Path
+from typing import Literal
+from urllib.parse import urlparse, urlunparse
 
 import httpx
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, status
-from fastapi.responses import HTMLResponse
+from fastapi import FastAPI, HTTPException, Query, status
+from fastapi.responses import HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
+from openai import AsyncOpenAI
 from pydantic import BaseModel
 
 load_dotenv()
@@ -20,12 +24,82 @@ INDEX_FILE = (
 
 app = FastAPI()
 
+CONFIG_FILE = ROOT / "shared" / "chat-config.json"
+CONFIG = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
+SYSTEM_PROMPT = CONFIG["systemPrompt"]
+DEFAULT_WORKFLOW_ID = os.getenv("CHATKIT_RAG_WORKFLOW_ID") or CONFIG.get("defaultWorkflowId", "")
+_vs_id = os.getenv("OPENAI_VECTOR_STORE_ID", "")
+RAG_TOOLS = [
+    {**t, "vector_store_ids": [_vs_id]} if t.get("type") == "file_search" and _vs_id else t
+    for t in CONFIG["ragTools"]
+]
+
+
+class HistoryMessage(BaseModel):
+    role: str
+    content: str
+
+
+class ChatRequest(BaseModel):
+    message: str
+    history: list[HistoryMessage] = []
+    mode: Literal["rag", "finetune"] = "rag"
+
 
 class SessionRequest(BaseModel):
     user_id: str | None = None
     workflow_id: str | None = None
     refresh: str | None = None
     variant: str | None = None
+
+
+@app.get("/api/ics")
+async def fetch_ics(url: str = Query(...)) -> Response:
+    parsed = urlparse(url)
+    if parsed.scheme in ("webcal", "http"):
+        parsed = parsed._replace(scheme="https")
+    if parsed.scheme != "https":
+        raise HTTPException(status_code=400, detail="https only")
+    target = urlunparse(parsed)
+    async with httpx.AsyncClient(timeout=15.0) as client:
+        try:
+            r = await client.get(target, headers={"User-Agent": "futuremind-ai/1.0"}, follow_redirects=True)
+        except Exception as exc:
+            raise HTTPException(status_code=502, detail=str(exc)) from exc
+    if not r.text.lstrip().startswith("BEGIN:VCALENDAR"):
+        raise HTTPException(status_code=502, detail="not an ICS feed")
+    return Response(
+        content=r.text,
+        media_type="text/calendar; charset=utf-8",
+        headers={"cache-control": "public, max-age=300"},
+    )
+
+
+@app.post("/api/chat")
+async def chat(payload: ChatRequest) -> dict[str, str]:
+    api_key = os.getenv("OPENAI_API_KEY")
+    if not api_key:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Missing OPENAI_API_KEY environment variable.",
+        )
+
+    openai = AsyncOpenAI(api_key=api_key)
+
+    input_messages = [{"role": m.role, "content": m.content} for m in payload.history]
+    input_messages.append({"role": "user", "content": payload.message})
+
+    response = await openai.responses.create(
+        model="gpt-4.1",
+        instructions=SYSTEM_PROMPT,
+        input=input_messages,
+        tools=RAG_TOOLS,
+        temperature=1,
+        top_p=1,
+        max_output_tokens=2048,
+    )
+
+    return {"message": response.output_text}
 
 
 @app.post("/api/chatkit/session")
@@ -58,7 +132,7 @@ async def create_chatkit_session(payload: SessionRequest) -> dict[str, str | Non
             workflow_id = os.getenv("CHATKIT_WORKFLOW_ID")
 
     if not workflow_id:
-        workflow_id = "wf_68e50713b74081908fdf7dbaac08921505ab1be93608417d"
+        workflow_id = DEFAULT_WORKFLOW_ID
 
     api_base = os.getenv("CHATKIT_API_BASE", "https://api.openai.com")
 

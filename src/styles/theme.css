@@ -1,47 +1,131 @@
-:root {
-  --font-family: 'Montserrat', 'Segoe UI', sans-serif;
+/* ==========================================================================
+   FutureMind AI — Design Tokens
+   Single source of truth. Mirrors futuremind-ai-design-system/project/colors_and_type.css
+   ========================================================================== */
 
-  --surface-bg: #e6f0ff;
-  --main-bg: #f4f7ff;
-  --sidebar-bg: #c9d9ff;
-  --header-bg: #0d2a75;
-  --card-bg: #d7e4ff;
-  --chat-bg: #c0d2ff;
-  --chat-border: rgba(20, 60, 140, 0.3);
-  --bubble-bg: rgba(255, 255, 255, 0.55);
-  --assistant-bubble: rgba(255, 255, 255, 0.75);
-  --user-bubble: rgba(17, 82, 214, 0.85);
-  --avatar-bg: rgba(255, 255, 255, 0.6);
-  --composer-bg: #103a99;
-  --history-pill: rgba(16, 58, 153, 0.25);
-  --nav-pill: rgba(31, 87, 201, 0.35);
-  --accent: #1f57c9;
-  --accent-muted: rgba(31, 87, 201, 0.25);
-  --divider: rgba(7, 40, 102, 0.25);
-  --text-primary: #0a1a3b;
-  --text-muted: rgba(10, 26, 59, 0.7);
-  --text-on-accent: #f6fbff;
+:root {
+  /* ---------- Typography: families ---------- */
+  --font-family: 'Space Grotesk', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans:   'Space Grotesk', 'Segoe UI', sans-serif;
+  --font-serif:  'Instrument Serif', 'Times New Roman', serif;
+  --font-mono:   'JetBrains Mono', ui-monospace, Menlo, monospace;
+
+  /* ---------- Typography: scale ---------- */
+  --fs-eyebrow: 12px;
+  --fs-caption: 13px;
+  --fs-small:   14px;
+  --fs-body:    16px;
+  --fs-h3:      18px;
+  --fs-h2:      22px;
+  --fs-h1:      28px;
+  --fs-display: 30px;
+
+  /* ---------- Typography: weights ---------- */
+  --fw-regular:  400;
+  --fw-medium:   500;
+  --fw-semibold: 600;
+  --fw-bold:     700;
+  --fw-black:    800;
+
+  /* ---------- Typography: tracking ---------- */
+  --ls-eyebrow: 1.2px;
+  --ls-caps:    0.5px;
+  --lh-tight:   1.2;
+  --lh-body:    1.45;
+
+  /* ---------- Spacing (4-based) ---------- */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 18px;
+  --space-6: 20px;
+  --space-7: 24px;
+  --space-8: 28px;
+  --space-9: 32px;
+
+  /* ---------- Radii ---------- */
+  --radius-sm:    12px;
+  --radius-md:    14px;
+  --radius-card:  18px;
+  --radius-lg:    24px;
+  --radius-pill: 999px;
+
+  /* ---------- Shadows ---------- */
+  --shadow-soft:   0 8px 24px rgba(15, 15, 15, 0.12);
+  --shadow-pop:    0 10px 30px rgba(0, 0, 0, 0.15);
+  --shadow-float:  0 10px 20px rgba(0, 0, 0, 0.25);
+  --shadow-hover:  0 8px 20px rgba(0, 0, 0, 0.15);
+  --inset-hairline: inset 0 0 0 1px var(--divider);
+  --inset-edge:     inset 0 0 0 2px var(--chat-border);
+
+  /* ---------- Motion ---------- */
+  --ease: ease;
+  --dur-quick:  0.2s;
+  --dur-layout: 0.3s;
+
+  /* ==========================================================================
+     Color — LIGHT (default)  warm paper + Latymer navy + signal accents
+     ========================================================================== */
+  --surface-bg:       #F4EFE6;
+  --main-bg:          #FBF8F2;
+  --sidebar-bg:       #EBE4D3;
+  --header-bg:        #05091A;
+  --card-bg:          #FFFFFF;
+  --chat-bg:          #EFE9DB;
+  --chat-border:      rgba(5, 9, 26, 0.25);
+  --bubble-bg:        #FFFFFF;
+  --assistant-bubble: #FFFFFF;
+  --user-bubble:      #0d2a75;
+  --avatar-bg:        #F4EFE6;
+  --composer-bg:      #05091A;
+  --history-pill:     rgba(5, 9, 26, 0.06);
+  --nav-pill:         rgba(5, 9, 26, 0.06);
+  --accent:           #0d2a75;
+  --accent-muted:     rgba(13, 42, 117, 0.14);
+  --divider:          rgba(5, 9, 26, 0.14);
+  --text-primary:     #05091A;
+  --text-muted:       rgba(5, 9, 26, 0.62);
+  --text-on-accent:   #F4EFE6;
+
+  /* Brand anchors */
+  --brand-navy:  #0d2a75;
+  --brand-blue:  #1f57c9;
+  --brand-ink:   #081d50;
+
+  /* Signal accents — use sparingly */
+  --zap-cyan:    #00E0FF;
+  --zap-lime:    #C7FF3D;
+  --zap-magenta: #FF3DD1;
+  --paper:       #F4EFE6;
+  --ink:         #05091A;
+
+  /* Grid / texture */
+  --grid-line: rgba(10, 26, 59, 0.08);
+  --grid-bold: rgba(10, 26, 59, 0.18);
 }
 
 [data-theme='dark'] {
-  --surface-bg: #020f2f;
-  --main-bg: #031842;
-  --sidebar-bg: #0a2d66;
-  --header-bg: #081d50;
-  --card-bg: #10316b;
-  --chat-bg: #0c234d;
-  --chat-border: rgba(19, 58, 123, 0.55);
-  --bubble-bg: rgba(12, 38, 88, 0.9);
+  --surface-bg:       #020f2f;
+  --main-bg:          #031842;
+  --sidebar-bg:       #0a2d66;
+  --header-bg:        #081d50;
+  --card-bg:          #10316b;
+  --chat-bg:          #0c234d;
+  --chat-border:      rgba(19, 58, 123, 0.55);
+  --bubble-bg:        rgba(12, 38, 88, 0.9);
   --assistant-bubble: rgba(16, 65, 140, 0.8);
-  --user-bubble: rgba(31, 87, 201, 0.85);
-  --avatar-bg: rgba(255, 255, 255, 0.12);
-  --composer-bg: #103a99;
-  --history-pill: rgba(31, 57, 130, 0.7);
-  --nav-pill: rgba(28, 55, 111, 0.65);
-  --accent: #4f80ff;
-  --accent-muted: rgba(79, 128, 255, 0.35);
-  --divider: rgba(79, 128, 255, 0.25);
-  --text-primary: #e2ecff;
-  --text-muted: rgba(226, 236, 255, 0.75);
-  --text-on-accent: #0a122f;
+  --user-bubble:      rgba(31, 87, 201, 0.85);
+  --avatar-bg:        rgba(255, 255, 255, 0.12);
+  --composer-bg:      #103a99;
+  --history-pill:     rgba(31, 57, 130, 0.7);
+  --nav-pill:         rgba(28, 55, 111, 0.65);
+  --accent:           #4f80ff;
+  --accent-muted:     rgba(79, 128, 255, 0.35);
+  --divider:          rgba(79, 128, 255, 0.25);
+  --text-primary:     #e2ecff;
+  --text-muted:       rgba(226, 236, 255, 0.75);
+  --text-on-accent:   #0a122f;
+  --grid-line: rgba(226, 236, 255, 0.07);
+  --grid-bold: rgba(226, 236, 255, 0.18);
 }
